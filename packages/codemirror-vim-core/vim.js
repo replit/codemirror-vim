@@ -986,6 +986,8 @@ export function initVim(CM) {
 
         if (lastInsertModeKeyTimer) { window.clearTimeout(lastInsertModeKeyTimer); }
         if (match.command && changeQueue) {
+          // Mapped keys can re-enter insert mode handling. Restore the prefix only once.
+          vim.inputState.changeQueue = null;
           var selections = cm.listSelections();
           for (var i = 0; i < selections.length; i++) {
             var here = selections[i].head;

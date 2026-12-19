@@ -5221,6 +5221,18 @@ testVim('ex_imap', function(cm, vim, helpers) {
   helpers.doKeys('i', 'x', 'a', 'p');
   eq('x2\n1', cm.getValue());
 }, { value: '1234\n5678\nabcdefg' });
+testVim('ex_imap_normal_command', function(cm, vim, helpers) {
+  CodeMirror.Vim.map('jk', '<C-o>A', 'insert');
+  cm.setCursor(0, 2);
+  helpers.doKeys('i', 'j');
+  eq(cm.getValue(), 'thjis is a line');
+  helpers.doKeys('k');
+  eq(cm.getValue(), 'this is a line');
+  is(vim.insertMode);
+  helpers.assertCursorAt(0, 14);
+  helpers.doKeys('!', '<Esc>');
+  eq(cm.getValue(), 'this is a line!');
+}, {value: 'this is a line'});
 testVim('ex_unmap_api', function(cm, vim, helpers) {
   CodeMirror.Vim.map('<Alt-X>', 'gg', 'normal');
   is(CodeMirror.Vim.handleKey(cm, "<Alt-X>", "normal"), "Alt-X key is mapped");

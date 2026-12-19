@@ -989,10 +989,21 @@ export function initVim(CM) {
           // Mapped keys can re-enter insert mode handling. Restore the prefix only once.
           vim.inputState.changeQueue = null;
           var selections = cm.listSelections();
+          // Keep the edit order for dot repeat, adjusting later positions as we restore text.
+          var lineDelta = 0, columnDelta = 0;
           for (var i = 0; i < selections.length; i++) {
-            var here = selections[i].head;
-            cm.replaceRange(changeQueue.removed[i] || "", 
+            var head = selections[i].head;
+            if (i && head.line != selections[i - 1].head.line) columnDelta = 0;
+            var here = offsetCursor(head, lineDelta, columnDelta);
+            var removed = changeQueue.removed[i] || "";
+            cm.replaceRange(removed,
               offsetCursor(here, 0, -changeQueue.inserted.length), here, '+input');
+            if (i + 1 < selections.length) {
+              var lines = removed.split(/\r\n?|\n/);
+              lineDelta += lines.length - 1;
+              columnDelta = lines.length > 1 ? lines[lines.length - 1].length - head.ch
+                : columnDelta + removed.length - changeQueue.inserted.length;
+            }
           }
           vimGlobalState.macroModeState.lastInsertModeChanges.changes.pop();
         }

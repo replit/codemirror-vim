@@ -1104,6 +1104,25 @@ testVim('dd_lastline', function(cm, vim, helpers) {
   eq(expectedLineCount, cm.lineCount());
   helpers.assertCursorAt(cm.lineCount() - 1, 0);
 });
+testVim('dd_lastline_register', function(cm, vim, helpers) {
+  cm.setCursor(2, 0);
+  helpers.doKeys('d', 'd');
+  eq('a\nb', cm.getValue());
+  eq('c\n', helpers.getRegisterController().getRegister().toString());
+  helpers.doKeys('p');
+  eq('a\nb\nc', cm.getValue());
+  helpers.doKeys('d', 'd', 'P');
+  eq('a\nc\nb', cm.getValue());
+}, { value: 'a\nb\nc' });
+testVim('dG_lastline', function(cm, vim, helpers) {
+  cm.setCursor(1, 0);
+  helpers.doKeys('d', 'G');
+  eq('a', cm.getValue());
+  eq('b\nc\n', helpers.getRegisterController().getRegister().toString());
+  helpers.assertCursorAt(0, 0);
+  helpers.doKeys('p');
+  eq('a\nb\nc', cm.getValue());
+}, { value: 'a\nb\nc' });
 testVim('dd_only_line', function(cm, vim, helpers) {
   cm.setCursor(0, 0);
   var expectedRegister = cm.getValue() + "\n";

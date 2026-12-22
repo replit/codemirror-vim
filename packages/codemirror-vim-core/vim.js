@@ -2764,22 +2764,20 @@ export function initVim(CM) {
       if (!vim.visualBlock) {
         var anchor = ranges[0].anchor,
             head = ranges[0].head;
-        if (args.linewise &&
-            head.line != cm.firstLine() &&
-            anchor.line == cm.lastLine() &&
-            anchor.line == head.line - 1) {
-          // Special case for dd on last line (and first line).
-          if (anchor.line == cm.firstLine()) {
-            anchor.ch = 0;
-          } else {
-            anchor = new Pos(anchor.line - 1, lineLength(cm, anchor.line - 1));
+        text = cm.getRange(anchor, head);
+        var from = anchor;
+        if (args.linewise && head.line > cm.lastLine()) {
+          // The last line has no newline after it. The register still gets one,
+          // and the newline before the deleted lines goes with them.
+          text += '\n';
+          if (anchor.line > cm.firstLine()) {
+            from = new Pos(anchor.line - 1, lineLength(cm, anchor.line - 1));
           }
         }
-        text = cm.getRange(anchor, head);
-        cm.replaceRange('', anchor, head);
+        cm.replaceRange('', from, head);
         finalHead = anchor;
         if (args.linewise) {
-          finalHead = motions.moveToFirstNonWhiteSpaceCharacter(cm, anchor);
+          finalHead = motions.moveToFirstNonWhiteSpaceCharacter(cm, clipCursorToContent(cm, anchor));
         }
       } else {
         text = cm.getSelection();

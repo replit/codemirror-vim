@@ -1,5 +1,6 @@
 import { initVim } from "@replit/codemirror-vim-core";
 import { CodeMirror } from "./cm_adapter";
+import { insertHistory, startInsertHistory, endInsertHistory } from "./insert-history";
 import { BlockCursorPlugin, hideNativeSelection } from "./block-cursor";
 import {
   Extension,
@@ -66,6 +67,9 @@ const vimPlugin = ViewPlugin.fromClass(
 
       this.blockCursor = new BlockCursorPlugin(view, cm);
       this.updateClass();
+
+      this.cm.on("vim-insert-history-start", () => startInsertHistory(view));
+      this.cm.on("vim-insert-history-end", () => endInsertHistory(view));
 
       this.cm.on("vim-command-done", () => {
         if (cm.state.vim) cm.state.vim.status = "";
@@ -438,6 +442,7 @@ export function vim(options: { status?: boolean } = {}): Extension {
   return [
     vimStyle,
     vimPlugin,
+    insertHistory,
     hideNativeSelection,
     options.status ? showPanel.of(statusPanel) : vimPanelState,
   ];

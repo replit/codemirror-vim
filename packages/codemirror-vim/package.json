@@ -37,6 +37,7 @@
     "@codemirror/view": "6.x.x"
   },
   "devDependencies": {
+    "@codemirror/autocomplete": "6.x.x",
     "@codemirror/buildhelper": "^1.0.2",
     "@codemirror/lang-javascript": "6.x.x",
     "@codemirror/lang-xml": "6.x.x",

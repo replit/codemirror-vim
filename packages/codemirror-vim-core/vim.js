@@ -22,6 +22,8 @@
  * Events:
  *  'vim-mode-change' - raised on the editor anytime the current mode changes,
  *                      Event object: {mode: "visual", subMode: "linewise"}
+ *  'vim-insert-history-start' - before an insert command makes any changes.
+ *  'vim-insert-history-end' - after an insert command finishes.
  *
  * Code structure:
  *  1. Default keymap
@@ -2717,6 +2719,7 @@ export function initVim(CM) {
   /** @type {import("./types").vimOperators} */
   var operators = {
     change: function(cm, args, ranges) {
+      CM.signal(cm, "vim-insert-history-start");
       var finalHead, text;
       var vim = cm.state.vim;
       var anchor = ranges[0].anchor,
@@ -3052,6 +3055,7 @@ export function initVim(CM) {
     },
     enterInsertMode: function(cm, actionArgs, vim) {
       if (cm.getOption('readOnly')) { return; }
+      CM.signal(cm, "vim-insert-history-start");
       vim.insertMode = true;
       vim.insertModeRepeat = actionArgs && actionArgs.repeat || 1;
       var insertAt = (actionArgs) ? actionArgs.insertAt : null;
@@ -3233,6 +3237,7 @@ export function initVim(CM) {
       cm.setCursor(curFinalPos);
     },
     newLineAndEnterInsertMode: function(cm, actionArgs, vim) {
+      CM.signal(cm, "vim-insert-history-start");
       vim.insertMode = true;
       var insertAt = copyCursor(cm.getCursor());
       if (insertAt.line === cm.firstLine() && !actionArgs.after) {
@@ -6710,6 +6715,7 @@ export function initVim(CM) {
     cm.toggleOverwrite(false); // exit replace mode if we were in it.
     // update the ". register before exiting insert mode
     insertModeChangeRegister.setText(lastChange.changes.join(''));
+    CM.signal(cm, "vim-insert-history-end");
     CM.signal(cm, "vim-mode-change", {mode: "normal"});
     if (macroModeState.isRecording) {
       logInsertModeChange(macroModeState);

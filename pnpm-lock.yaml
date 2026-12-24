@@ -56,6 +56,9 @@ importers:
         specifier: workspace:^
         version: link:../codemirror-vim-core
     devDependencies:
+      '@codemirror/autocomplete':
+        specifier: 6.x.x
+        version: 6.18.6
       '@codemirror/buildhelper':
         specifier: ^1.0.2
         version: 1.0.2(supports-color@8.1.1)

@@ -2523,6 +2523,61 @@ testVim('visual_exit', function(cm, vim, helpers) {
   eqCursorPos(cm.getCursor('anchor'), cm.getCursor('head'));
   eq(vim.visualMode, false);
 }, { value: 'hello\nworld\nfoo' });
+// Use Vim.handleKey directly for the Visual-to-Normal transition, so an
+// editor's own Escape binding can't collapse the selection first.
+testVim('visual_exit_end_of_line', function(cm, vim, helpers) {
+  cm.setCursor(0, 0);
+  helpers.doKeys('v', '5', 'l');
+  eqCursorPos(new Pos(0, 5), vim.sel.head);
+  CodeMirror.Vim.handleKey(cm, '<Esc>', 'user');
+  eq(vim.visualMode, false);
+  helpers.assertCursorAt(0, 4);
+  helpers.doKeys('l');
+  helpers.assertCursorAt(0, 4);
+  // Reselect the original Visual range, including the line-break position.
+  helpers.doKeys('g', 'v');
+  eqCursorPos(new Pos(0, 5), vim.sel.head);
+  helpers.doKeys('v');
+  helpers.assertCursorAt(0, 4);
+}, { value: 'alpha' });
+testVim('visual_exit_empty_line', function(cm, vim, helpers) {
+  cm.setCursor(1, 0);
+  helpers.doKeys('v', 'l');
+  CodeMirror.Vim.handleKey(cm, '<Esc>', 'user');
+  eq(vim.visualMode, false);
+  helpers.assertCursorAt(1, 0);
+  helpers.doKeys('l');
+  helpers.assertCursorAt(1, 0);
+}, { value: 'alpha\n\nomega' });
+testVim('visual_exit_end_of_line_surrogate', function(cm, vim, helpers) {
+  cm.setCursor(0, 0);
+  helpers.doKeys('v', 'l', 'l');
+  eqCursorPos(new Pos(0, 3), vim.sel.head);
+  CodeMirror.Vim.handleKey(cm, '<Esc>', 'user');
+  eq(vim.visualMode, false);
+  // Move to the high surrogate of the final character, not its low surrogate.
+  helpers.assertCursorAt(0, 1);
+  helpers.doKeys('l');
+  helpers.assertCursorAt(0, 1);
+}, { value: 'a😀' });
+testVim('visual_line_exit_end_of_line', function(cm, vim, helpers) {
+  cm.setCursor(0, 0);
+  helpers.doKeys('V', '5', 'l');
+  CodeMirror.Vim.handleKey(cm, '<Esc>', 'user');
+  eq(vim.visualMode, false);
+  helpers.assertCursorAt(0, 4);
+  helpers.doKeys('g', 'v');
+  eq(vim.visualLine, true);
+}, { value: 'alpha\nbeta' });
+testVim('visual_block_exit_end_of_line', function(cm, vim, helpers) {
+  cm.setCursor(0, 0);
+  helpers.doKeys('<C-v>', 'j', '5', 'l');
+  CodeMirror.Vim.handleKey(cm, '<Esc>', 'user');
+  eq(vim.visualMode, false);
+  helpers.assertCursorAt(1, 4);
+  helpers.doKeys('g', 'v');
+  eq(vim.visualBlock, true);
+}, { value: 'alpha\nomega' });
 testVim('visual_line', function(cm, vim, helpers) {
   helpers.doKeys('l', 'V', 'l', 'j', 'j', 'd');
   eq(' 4\n 5', cm.getValue());

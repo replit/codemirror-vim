@@ -820,15 +820,11 @@ testVim('dj', function(cm, vim, helpers) {
   helpers.assertCursorAt(0, 1);
 }, { value: ' word1\nword2\n word3' });
 testVim('dj_end_of_document', function(cm, vim, helpers) {
-  var curStart = makeCursor(0, 3);
-  cm.setCursor(curStart);
+  cm.setCursor(1, 3);
   helpers.doKeys('d', 'j');
-  eq('', cm.getValue());
-  var register = helpers.getRegisterController().getRegister();
-  eq(' word1 \n', register.toString());
-  is(register.linewise);
-  helpers.assertCursorAt(0, 0);
-}, { value: ' word1 ' });
+  eq('word1\nword2', cm.getValue());
+  helpers.assertCursorAt(1, 3);
+}, { value: 'word1\nword2' });
 testVim('dk', function(cm, vim, helpers) {
   var curStart = makeCursor(1, 3);
   cm.setCursor(curStart);
@@ -840,15 +836,26 @@ testVim('dk', function(cm, vim, helpers) {
   helpers.assertCursorAt(0, 1);
 }, { value: ' word1\nword2\n word3' });
 testVim('dk_start_of_document', function(cm, vim, helpers) {
-  var curStart = makeCursor(0, 3);
-  cm.setCursor(curStart);
+  cm.setCursor(0, 3);
   helpers.doKeys('d', 'k');
-  eq('', cm.getValue());
-  var register = helpers.getRegisterController().getRegister();
-  eq(' word1 \n', register.toString());
-  is(register.linewise);
-  helpers.assertCursorAt(0, 0);
-}, { value: ' word1 ' });
+  eq('word1\nword2', cm.getValue());
+  helpers.assertCursorAt(0, 3);
+}, { value: 'word1\nword2' });
+testVim('failed_vertical_motion_preserves_last_edit', function(cm, vim, helpers) {
+  helpers.doKeys('x', 'd', 'k', '.');
+  eq('cd', cm.getValue());
+  eq('b', helpers.getRegisterController().getRegister().toString());
+}, { value: 'abcd' });
+testVim('failed_vertical_motion_preserves_register', function(cm, vim, helpers) {
+  helpers.doKeys('y', 'l', 'y', 'k');
+  eq('a', helpers.getRegisterController().getRegister().toString());
+}, { value: 'abcd' });
+testVim('failed_vertical_motion_cancels_change', function(cm, vim, helpers) {
+  helpers.doKeys('l', 'c', 'j');
+  eq('abcd', cm.getValue());
+  is(!vim.insertMode);
+  helpers.assertCursorAt(0, 1);
+}, { value: 'abcd' });
 testVim('dw_space', function(cm, vim, helpers) {
   var curStart = makeCursor(0, 0);
   cm.setCursor(curStart);

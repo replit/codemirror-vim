@@ -2019,6 +2019,12 @@ export function initVim(CM) {
       var newHead, newAnchor;
       var repeat;
       if (operator) {
+        // A failed j/k must cancel the operator without replacing the last edit.
+        if (motion == 'moveByLines' && motionArgs.linewise &&
+            origHead.line == (motionArgs.forward ? cm.lastLine() : cm.firstLine())) {
+          clearInputState(cm);
+          return;
+        }
         this.recordLastEdit(vim, inputState);
       }
       if (inputState.repeatOverride !== undefined) {

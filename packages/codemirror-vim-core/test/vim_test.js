@@ -1136,6 +1136,24 @@ testVim('yw_repeat', function(cm, vim, helpers) {
   is(!register.linewise);
   eqCursorPos(curStart, cm.getCursor());
 }, { value: ' word1\nword2' });
+testVim('yk_moves_to_upper_line', function(cm, vim, helpers) {
+  cm.setCursor(1, 1);
+  helpers.doKeys('y', 'k');
+  helpers.assertCursorAt(0, 1);
+  var register = helpers.getRegisterController().getRegister();
+  eq('abc\ndef\n', register.toString());
+  is(register.linewise);
+}, { value: 'abc\ndef' });
+testVim('yk_clips_column_on_shorter_line', function(cm, vim, helpers) {
+  cm.setCursor(1, 2);
+  helpers.doKeys('y', 'k');
+  helpers.assertCursorAt(0, 0);
+}, { value: 'a\ndef' });
+testVim('yj_keeps_cursor_column', function(cm, vim, helpers) {
+  cm.setCursor(0, 1);
+  helpers.doKeys('y', 'j');
+  helpers.assertCursorAt(0, 1);
+}, { value: 'abc\ndef' });
 testVim('yy_multiply_repeat', function(cm, vim, helpers) {
   var curStart = makeCursor(0, 3);
   cm.setCursor(curStart);

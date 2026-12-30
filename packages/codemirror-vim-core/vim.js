@@ -2899,12 +2899,17 @@ export function initVim(CM) {
         return cursorMin(ranges[0].anchor, ranges[0].head);
       }
     },
-    yank: function(cm, args, ranges, oldAnchor) {
+    yank: function(cm, args, ranges, oldAnchor, newHead) {
       var vim = cm.state.vim;
       var text = cm.getSelection();
       var endPos = vim.visualMode
         ? cursorMin(vim.sel.anchor, vim.sel.head, ranges[0].head, ranges[0].anchor)
         : oldAnchor;
+      // A linewise range starts at column zero. Keep the motion's column
+      // when yanking upwards, clipping it to the length of the target line.
+      if (!vim.visualMode && args.linewise && newHead && newHead.line < oldAnchor.line) {
+        endPos = clipCursorToContent(cm, newHead);
+      }
       vimGlobalState.registerController.pushText(
           args.registerName, 'yank',
           text, args.linewise, vim.visualBlock);

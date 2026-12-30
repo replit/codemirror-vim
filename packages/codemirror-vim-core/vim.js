@@ -3396,7 +3396,7 @@ export function initVim(CM) {
           } else {
             curPosFinal = copyCursor(cur);
             if (!/\n/.test(text)) {
-              curPosFinal.ch += text.length - (actionArgs.after ? 1 : 0);
+              curPosFinal.ch += text.length - 1;
             }
           }
         }

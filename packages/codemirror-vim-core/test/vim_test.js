@@ -2108,10 +2108,16 @@ testVim('P', function(cm, vim, helpers) {
   helpers.assertCursorAt(0, 1);
   helpers.doKeys('y', 'e', 'P');
   eq('_abcabc\ndef__', cm.getValue());
-  helpers.assertCursorAt(0, 4);
+  helpers.assertCursorAt(0, 3);
   helpers.doKeys('u');
   // helpers.assertCursorAt(0, 1); // TODO  undo should return  to the same position
 }, { value: '___' });
+testVim('P_characterwise_cursor', function(cm, vim, helpers) {
+  helpers.doKeys('x', 'P');
+  helpers.assertCursorAt(0, 0);
+  helpers.doKeys('x');
+  eq('b', cm.getValue());
+}, { value: 'ab' });
 testVim('P_line', function(cm, vim, helpers) {
   cm.setCursor(0, 1);
   helpers.getRegisterController().pushText('"', 'yank', '  a\nd\n', true);

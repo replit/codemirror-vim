@@ -3329,8 +3329,8 @@ export function initVim(CM) {
       }
       var curPosFinal;
       if (vim.visualMode) {
-        //  save the pasted text for reselection if the need arises
-        vim.lastPastedText = text;
+        // Only block pastes still need to calculate their span on Visual exit.
+        vim.lastPastedText = blockwise || vim.visualBlock ? text : undefined;
         var lastSelectionCurEnd;
         var selectedArea = getSelectedAreaRange(cm, vim);
         var selectionStart = selectedArea[0];
@@ -3361,7 +3361,10 @@ export function initVim(CM) {
           curPosFinal = selectionStart;
         } else {
           cm.replaceRange(text, selectionStart, selectionEnd);
-          curPosFinal = cm.posFromIndex(cm.indexFromPos(selectionStart) + text.length - 1);
+          curPosFinal = cm.posFromIndex(cm.indexFromPos(selectionStart) + Math.max(0, text.length - 1));
+          // Save the actual replacement for gv. The original anchor may be
+          // at the right edge of a backwards selection or mid-line in V.
+          vim.sel = {anchor: selectionStart, head: copyCursor(curPosFinal)};
         }
         // restore the curEnd marker
         if(lastSelectionCurEnd) {

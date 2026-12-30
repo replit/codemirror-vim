@@ -2809,6 +2809,22 @@ testVim('visual_paste', function(cm, vim, helpers) {
   helpers.assertCursorAt(2, 0);
   eq('this is a\nunithi\nthis is a\n for visual paste', cm.getValue());
 }, { value: 'this is a\nunit test for visual paste'});
+testVim('visual_paste_backwards_at_end_of_document', function(cm, vim, helpers) {
+  helpers.doKeys('y', 'e', '$', 'v', 'h', 'p');
+  eq('ab ab', cm.getValue());
+  helpers.assertCursorAt(0, 4);
+  is(!vim.visualMode);
+}, { value: 'ab cd' });
+testVim('reselect_after_backwards_visual_paste', function(cm, vim, helpers) {
+  helpers.doKeys('y', 'e', '$', 'h', 'v', 'h', 'p', 'g', 'v');
+  eq('ab ab!', cm.getValue());
+  eq('ab', cm.getSelection());
+}, { value: 'ab cd!' });
+testVim('visual_paste_from_middle_of_line', function(cm, vim, helpers) {
+  helpers.doKeys('y', 'e', '$', 'V', 'p');
+  eq('ab', cm.getValue());
+  is(!vim.visualMode);
+}, { value: 'ab cd' });
 
 // This checks the contents of the register used to paste the text
 testVim('v_paste_from_register', function(cm, vim, helpers) {

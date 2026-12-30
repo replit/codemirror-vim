@@ -2054,6 +2054,49 @@ testVim('p_register', function(cm, vim, helpers) {
   eq('__abc\ndef_', cm.getValue());
   helpers.assertCursorAt(0, 2);
 }, { value: '___' });
+testVim('visual_p_empty_register', function(cm, vim, helpers) {
+  helpers.doKeys('v', 'p');
+  eq('bc', cm.getValue());
+  is(!vim.visualMode);
+  helpers.doKeys('p');
+  eq('bac', cm.getValue());
+}, { value: 'abc' });
+testVim('visual_P_empty_named_register', function(cm, vim, helpers) {
+  helpers.doKeys('x', 'v', '"', 'a', 'P');
+  eq('cd', cm.getValue());
+  eq('a', helpers.getRegisterController().getRegister().toString());
+  is(!vim.visualMode);
+}, { value: 'abcd' });
+testVim('visual_P_empty_register_backwards', function(cm, vim, helpers) {
+  helpers.doKeys('$', 'v', 'h', 'P');
+  eq('ab', cm.getValue());
+  helpers.assertCursorAt(0, 1);
+}, { value: 'abcd' });
+testVim('visual_line_p_empty_register', function(cm, vim, helpers) {
+  helpers.doKeys('V', 'p');
+  eq('def', cm.getValue());
+  var register = helpers.getRegisterController().getRegister();
+  eq('abc\n', register.toString());
+  is(register.linewise);
+}, { value: 'abc\ndef' });
+testVim('visual_P_empty_register_reselect', function(cm, vim, helpers) {
+  helpers.doKeys('v', 'l', 'P', 'g', 'v');
+  eq('c', cm.getSelection());
+}, { value: 'abcd' });
+testVim('visual_P_empty_register_repeat', function(cm, vim, helpers) {
+  helpers.doKeys('v', 'l', 'P', '.');
+  eq('e', cm.getValue());
+  eq('', helpers.getRegisterController().getRegister().toString());
+}, { value: 'abcde' });
+testVim('visual_block_P_empty_register', function(cm, vim, helpers) {
+  helpers.doKeys('<C-v>', 'j', 'P');
+  eq('bc\nef', cm.getValue());
+}, { value: 'abc\ndef' });
+testVim('visual_line_P_empty_register_last_line', function(cm, vim, helpers) {
+  helpers.doKeys('G', 'V', 'P');
+  eq('abc', cm.getValue());
+  helpers.assertCursorAt(0, 0);
+}, { value: 'abc\ndef' });
 testVim('p_wrong_register', function(cm, vim, helpers) {
   cm.setCursor(0, 1);
   helpers.getRegisterController().getRegister('a').setText('abc\ndef', false);

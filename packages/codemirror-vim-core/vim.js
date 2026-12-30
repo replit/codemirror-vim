@@ -3259,6 +3259,20 @@ export function initVim(CM) {
         })
       } else {
         var text = register.toString();
+        if (!text && vim.visualMode) {
+          // An empty put still deletes the selection. P keeps the unnamed register.
+          if (!actionArgs.after) vim.inputState.registerName = '_';
+          commandDispatcher.processOperator(cm, vim, { keys: 'd', type: 'operator', operator: 'delete' });
+          // gv selects the put location, even when the deletion reached end of line.
+          var cursor = clipCursorToContent(cm, cm.getCursor());
+          cm.setCursor(cursor);
+          var last = vim.lastSelection;
+          last.anchorMark.clear();
+          last.headMark.clear();
+          last.anchor = last.head = cursor;
+          last.anchorMark = last.headMark = cm.setBookmark(cursor);
+          return;
+        }
         this.continuePaste(cm, actionArgs, vim, text, register);
       }
     },

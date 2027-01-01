@@ -122,9 +122,17 @@ describe("Vim extension", () => {
       }
     });
   }
+  it("handles Option braces on Apple keyboards without dropping Ctrl", function() {
+    const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+    const option = new KeyboardEvent("keydown", {key: "}", code: "Minus", altKey: true});
+    eq(Vim.vimKeyFromEvent(option), apple ? "}" : "<A-}>");
+    const ctrlOption = new KeyboardEvent("keydown", {key: "x", ctrlKey: true, altKey: true});
+    eq(Vim.vimKeyFromEvent(ctrlOption), "<C-A-x>");
+  });
+
   vimTests(CM, transformTest);
 
-  // extra tests 
+  // extra tests
   it("should update cursor blinkrate", function() {
 
     let compartement = new Compartment();

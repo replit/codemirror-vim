@@ -131,7 +131,8 @@ var keys: Record<string, (cm: CodeMirror) => void> = {
 };
 
 export class CodeMirror {
-  static isMac = typeof navigator != "undefined" && /Mac/.test(navigator.platform);
+  // External keyboards on iOS also use Option to type characters such as { and }.
+  static isMac = typeof navigator != "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
   // --------------------------
   static Pos = Pos;
   static StringStream = StringStream as unknown as StringStream & { new(_: string): StringStream }
